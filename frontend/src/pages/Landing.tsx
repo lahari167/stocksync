@@ -54,24 +54,24 @@ export default function Landing() {
 
   return (
     <div className="min-h-dvh bg-surface">
-      <header className="border-b border-line">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+      <header className="bg-shell">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-8">
           <Link to="/" aria-label="StockSync home">
-            <Logo withText />
+            <Logo withText onDark />
           </Link>
-          <nav className="flex items-center gap-2">
+          <nav className="flex items-center gap-4 text-sm">
             {auth.status === 'authenticated' ? (
-              <LinkButton to="/app" variant="primary" size="sm">
+              <Link to="/app" className="text-white underline">
                 Open StockSync
-              </LinkButton>
+              </Link>
             ) : (
               <>
-                <LinkButton to="/login" variant="ghost" size="sm">
+                <Link to="/login" className="text-white/75 hover:text-white">
                   Sign in
-                </LinkButton>
-                <LinkButton to="/register" variant="primary" size="sm">
+                </Link>
+                <Link to="/register" className="text-white underline decoration-[#E2631F] decoration-2">
                   Create workspace
-                </LinkButton>
+                </Link>
               </>
             )}
           </nav>
@@ -79,66 +79,66 @@ export default function Landing() {
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-20 sm:px-8 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:pt-24">
-          <div>
-            <h1 className="max-w-[16ch] text-[34px] leading-[1.1] font-semibold tracking-[-0.025em] text-ink sm:text-[44px]">
+        <section className="bg-shell text-white">
+          <div className="mx-auto max-w-6xl px-5 pt-14 pb-40 sm:px-8 sm:pt-20">
+            <h1 className="max-w-[22ch] text-[36px] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-[60px]">
               Know what’s on the shelf, what’s promised, and what’s on the way.
             </h1>
-            <p className="mt-5 max-w-[52ch] text-lg leading-7 text-ink-2">
-              StockSync keeps inventory, customer orders and supplier deliveries in one ledger for small shops and
-              independent retailers. No spreadsheets drifting out of date, no overselling the last unit.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <LinkButton to="/register" variant="primary" icon={<ArrowRight className="size-4" />} className="flex-row-reverse">
-                Create your workspace
-              </LinkButton>
-              <Button onClick={openDemo} loading={demoLoading}>
-                Explore the demo store
-              </Button>
-            </div>
-            {demoError && <p className="mt-3 text-sm text-danger">{demoError}</p>}
-            <p className="mt-4 text-sm text-ink-3">Free to run yourself. Owner, manager and staff roles included.</p>
-          </div>
-
-          <figure aria-label="Product inventory preview" className="min-w-0">
-            <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-float">
-              <div className="flex items-center justify-between border-b border-line px-4 py-3">
-                <span className="text-sm font-semibold">Products</span>
-                <span className="text-xs text-ink-3">28 active · 6 low · 4 out</span>
+            <div className="mt-8 grid gap-6 border-t border-white/20 pt-6 md:grid-cols-[1fr_auto] md:items-end">
+              <p className="max-w-[58ch] text-lg leading-7 text-white/75">
+                StockSync keeps inventory, customer orders and supplier deliveries in one ledger for small shops and
+                independent retailers. No spreadsheets drifting out of date, no overselling the last unit.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <LinkButton to="/register" variant="primary" icon={<ArrowRight className="size-4" />} className="flex-row-reverse">
+                  Create your workspace
+                </LinkButton>
+                <Button onClick={openDemo} loading={demoLoading}>
+                  Explore the demo store
+                </Button>
               </div>
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-line text-xs text-ink-3">
-                    <th className="px-4 py-2 font-medium">Product</th>
-                    <th className="px-4 py-2 text-right font-medium">On hand</th>
-                    <th className="hidden px-4 py-2 text-right font-medium sm:table-cell">Reserved</th>
-                    <th className="px-4 py-2 text-right font-medium">Available</th>
-                    <th className="hidden px-4 py-2 font-medium sm:table-cell">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {SAMPLE.map((row) => (
-                    <tr key={row.sku} className="border-b border-line last:border-0">
-                      <td className="px-4 py-2.5">
-                        <span className="block font-medium text-ink">{row.name}</span>
-                        <span className="text-xs text-ink-3">{row.sku}</span>
-                      </td>
-                      <td className="num px-4 text-right">{row.onHand}</td>
-                      <td className="num hidden px-4 text-right text-ink-2 sm:table-cell">{row.reserved}</td>
-                      <td className="num px-4 text-right font-medium">{row.onHand - row.reserved}</td>
-                      <td className="hidden px-4 sm:table-cell">
-                        <StockBadge status={row.status} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
             </div>
-            <figcaption className="mt-3 text-sm text-ink-3">
-              Sample data. Available is always on hand minus what open orders have reserved.
-            </figcaption>
-          </figure>
+            {demoError && <p className="mt-3 text-sm text-[#ff9d9d]">{demoError}</p>}
+          </div>
         </section>
+
+        <figure aria-label="Product inventory preview" className="mx-auto -mt-28 mb-14 max-w-6xl min-w-0 px-5 sm:px-8">
+          <div className="border border-ink bg-surface">
+            <div className="flex items-center justify-between border-b border-ink px-4 py-3 font-mono">
+              <span className="text-sm font-medium">Products</span>
+              <span className="text-xs text-ink-3">28 active · 6 low · 4 out</span>
+            </div>
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-line bg-canvas font-mono text-xs text-ink-2">
+                  <th className="hidden px-4 py-2 font-medium md:table-cell">SKU</th>
+                  <th className="px-4 py-2 font-medium">Product</th>
+                  <th className="px-4 py-2 text-right font-medium">On hand</th>
+                  <th className="hidden px-4 py-2 text-right font-medium sm:table-cell">Reserved</th>
+                  <th className="px-4 py-2 text-right font-medium">Available</th>
+                  <th className="hidden px-4 py-2 font-medium sm:table-cell">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SAMPLE.map((row) => (
+                  <tr key={row.sku} className="border-b border-line last:border-0">
+                    <td className="hidden px-4 py-3 font-mono text-ink-2 md:table-cell">{row.sku}</td>
+                    <td className="px-4 py-3 font-medium text-ink">{row.name}</td>
+                    <td className="num px-4 text-right font-mono">{row.onHand}</td>
+                    <td className="num hidden px-4 text-right font-mono text-ink-2 sm:table-cell">{row.reserved}</td>
+                    <td className="num px-4 text-right font-mono font-medium">{row.onHand - row.reserved}</td>
+                    <td className="hidden px-4 sm:table-cell">
+                      <StockBadge status={row.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <figcaption className="mt-3 text-sm text-ink-3">
+            Sample data. Available is always on hand minus what open orders have reserved. Free to run yourself.
+          </figcaption>
+        </figure>
 
         <section className="border-t border-line bg-canvas">
           <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">

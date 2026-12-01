@@ -1,30 +1,34 @@
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/ibm-plex-sans';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --color-shell: #1c1f23;
 
-  --color-canvas: #f7f8fa;
+  --color-canvas: #eceef0;
   --color-surface: #ffffff;
-  --color-ink: #172033;
-  --color-ink-2: #4a5468;
-  --color-ink-3: #667085;
-  --color-line: #e4e7ec;
-  --color-line-strong: #d0d5dd;
-  --color-hover: #f2f4f7;
-  --color-accent: #2563eb;
-  --color-accent-hover: #1d4fd8;
-  --color-accent-soft: #eef3fe;
+  --color-ink: #16181b;
+  --color-ink-2: #464b52;
+  --color-ink-3: #5b6168;
+  --color-line: #d8dbdf;
+  --color-line-strong: #b9bec5;
+  --color-hover: #e6e8eb;
+  --color-accent: #b4420c;
+  --color-accent-hover: #933508;
+  --color-accent-soft: #fbeae0;
   --color-success: #157f3b;
   --color-success-soft: #ecf8f0;
-  --color-warning: #a15c07;
-  --color-warning-soft: #fef6e7;
+  --color-warning: #6f5900;
+  --color-warning-soft: #faf3cf;
   --color-danger: #c0262d;
   --color-danger-soft: #fdeeee;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
 
   --shadow-panel: 0 1px 2px rgba(16, 24, 40, 0.05);
   --shadow-float: 0 12px 32px -8px rgba(16, 24, 40, 0.18), 0 2px 6px rgba(16, 24, 40, 0.06);
@@ -70,7 +74,7 @@
   }
   body {
     @apply bg-canvas text-ink font-sans text-base antialiased;
-    font-feature-settings: 'cv11', 'ss01';
+    
   }
   ::selection {
     background: var(--color-accent-soft);
@@ -82,14 +86,14 @@
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 1px;
   }
   a {
     text-underline-offset: 3px;
   }
   * {
     scrollbar-width: thin;
-    scrollbar-color: #c5cad3 transparent;
+    scrollbar-color: #aab0b8 transparent;
   }
   h1, h2, h3 {
     text-wrap: balance;
@@ -107,5 +111,5 @@
 
 @utility num {
   font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum', 'cv11';
+  font-feature-settings: 'tnum';
 }

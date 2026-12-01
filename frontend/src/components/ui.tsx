@@ -22,7 +22,7 @@ const variants: Record<Variant, string> = {
   secondary:
     'bg-surface text-ink border border-line-strong shadow-panel hover:bg-hover disabled:text-ink-3 disabled:bg-surface',
   ghost: 'bg-transparent text-ink-2 border border-transparent hover:bg-hover hover:text-ink disabled:text-ink-3',
-  danger: 'bg-danger text-white border border-danger hover:bg-[#a51f25] disabled:opacity-50',
+  danger: 'bg-danger text-white border border-danger hover:bg-[#9c1d23] disabled:opacity-50',
 }
 
 const sizes: Record<Size, string> = {
@@ -86,7 +86,7 @@ export function LinkButton({
 
 const controlBase =
   'w-full rounded-md border bg-surface text-ink placeholder:text-ink-3 transition-colors duration-150 ' +
-  'border-line-strong hover:border-[#b9c0cc] focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 ' +
+  'border-line-strong hover:border-ink-3 focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 ' +
   'disabled:bg-canvas disabled:text-ink-3 aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/15'
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(

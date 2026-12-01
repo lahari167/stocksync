@@ -31,70 +31,72 @@ const NAV: { to: string; label: string; icon: typeof Boxes; end?: boolean; min?:
   { to: '/app/settings', label: 'Settings', icon: Settings },
 ]
 
-function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+function UserBlock() {
   const auth = useAuth()
   if (auth.status !== 'authenticated') return null
   const { user } = auth
-  const initials = user.full_name
-    .split(/\s+/)
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
-
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center gap-2.5 border-b border-line px-4">
-        <Logo />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-ink" title={user.organization.name}>
-            {user.organization.name}
-          </p>
-          {user.organization.is_demo && <p className="text-xs text-ink-3">Demo workspace</p>}
-        </div>
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0 lg:text-right">
+        <p className="truncate text-sm font-medium text-white">{user.full_name}</p>
+        <p className="truncate text-xs text-white/60">{ROLE_LABEL[user.role]}</p>
       </div>
-      <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">
-        <ul className="space-y-0.5">
-          {NAV.filter((n) => !n.min || auth.can(n.min)).map((item) => (
-            <li key={item.to}>
-              <NavLink
-                to={item.to}
-                end={item.end}
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  clsx(
-                    'flex h-8 items-center gap-2.5 rounded-md px-2.5 text-base font-medium transition-colors duration-100 max-lg:h-10',
-                    isActive ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-hover hover:text-ink',
-                  )
-                }
-              >
-                <item.icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
-                {item.label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="flex items-center gap-2.5 border-t border-line p-3">
-        <span
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white"
-          aria-hidden
-        >
-          {initials}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-ink">{user.full_name}</p>
-          <p className="truncate text-xs text-ink-3">{ROLE_LABEL[user.role]}</p>
-        </div>
-        <button
-          onClick={() => void auth.logout()}
-          className="rounded-md p-1.5 text-ink-3 hover:bg-hover hover:text-ink"
-          aria-label="Sign out"
-          title="Sign out"
-        >
-          <LogOut className="size-4" />
-        </button>
-      </div>
+      <button
+        onClick={() => void auth.logout()}
+        className="rounded-md p-2 text-white/70 hover:bg-white/10 hover:text-white"
+        aria-label="Sign out"
+        title="Sign out"
+      >
+        <LogOut className="size-4" />
+      </button>
+    </div>
+  )
+}
+
+function NavList({ stacked, onNavigate }: { stacked?: boolean; onNavigate?: () => void }) {
+  const auth = useAuth()
+  if (auth.status !== 'authenticated') return null
+  return (
+    <nav aria-label="Main">
+      <ul className={stacked ? 'py-2' : 'flex items-stretch gap-1'}>
+        {NAV.filter((n) => !n.min || auth.can(n.min)).map((item) => (
+          <li key={item.to}>
+            <NavLink
+              to={item.to}
+              end={item.end}
+              onClick={onNavigate}
+              className={({ isActive }) =>
+                clsx(
+                  'flex items-center gap-2 text-base font-medium whitespace-nowrap transition-colors duration-100',
+                  stacked ? 'h-11 px-4' : 'h-10 border-b-[3px] px-3 pt-[3px]',
+                  stacked && (isActive ? 'bg-white text-shell' : 'text-white/70 hover:text-white'),
+                  !stacked && (isActive ? 'border-[#E2631F] text-white' : 'border-transparent text-white/65 hover:text-white'),
+                )
+              }
+            >
+              <item.icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+              {item.label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+function Brand() {
+  const auth = useAuth()
+  if (auth.status !== 'authenticated') return null
+  const { organization } = auth.user
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <Logo />
+      <p className="truncate font-mono text-sm font-medium text-white" title={organization.name}>
+        {organization.name}
+      </p>
+      {organization.is_demo && (
+        <span className="border border-white/25 px-1.5 text-xs whitespace-nowrap text-white/70">Demo workspace</span>
+      )}
     </div>
   )
 }
@@ -124,29 +126,37 @@ export function AppShell() {
     return <Navigate to="/onboarding" replace />
 
   return (
-    <div className="min-h-dvh lg:pl-[232px] print:pl-0">
+    <div className="min-h-dvh">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2"
       >
         Skip to content
       </a>
-      <aside className="fixed inset-y-0 left-0 hidden w-[232px] border-r border-line bg-surface lg:block print:hidden">
-        <Sidebar />
-      </aside>
+      <header className="bg-shell max-lg:hidden print:hidden">
+        <div className="mx-auto max-w-[1280px] px-6">
+          <div className="flex h-14 items-center justify-between gap-4">
+            <Brand />
+            <UserBlock />
+          </div>
+          <div className="-mx-3 overflow-x-auto">
+            <NavList />
+          </div>
+        </div>
+      </header>
 
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface px-4 lg:hidden print:hidden">
+      <div className="sticky top-0 z-30 flex h-14 items-center gap-3 bg-shell px-4 lg:hidden print:hidden">
         <button
           onClick={() => setDrawer(true)}
-          className="-ml-1.5 rounded-md p-1.5 text-ink-2 hover:bg-hover"
+          className="-ml-1.5 rounded-md p-1.5 text-white/80 hover:bg-white/10"
           aria-label="Open navigation"
           aria-expanded={drawer}
         >
           <Menu className="size-5" />
         </button>
         <Logo />
-        <span className="truncate text-sm font-semibold">{auth.user.organization.name}</span>
+        <span className="truncate font-mono text-sm font-medium text-white">{auth.user.organization.name}</span>
       </div>
 
       {drawer && (
@@ -156,16 +166,22 @@ export function AppShell() {
             role="dialog"
             aria-modal="true"
             aria-label="Navigation"
-            className="animate-drawer-in absolute inset-y-0 left-0 w-[272px] max-w-[85vw] bg-surface shadow-float"
+            className="animate-drawer-in absolute inset-y-0 left-0 flex w-[272px] max-w-[85vw] flex-col overflow-y-auto bg-shell shadow-float"
           >
             <button
               onClick={() => setDrawer(false)}
-              className="absolute top-3.5 right-3 rounded-md p-1.5 text-ink-3 hover:bg-hover"
+              className="absolute top-3.5 right-3 rounded-md p-1.5 text-white/70 hover:bg-white/10"
               aria-label="Close navigation"
             >
               <X className="size-4" />
             </button>
-            <Sidebar onNavigate={() => setDrawer(false)} />
+            <div className="flex h-14 shrink-0 items-center px-4">
+              <Logo withText onDark />
+            </div>
+            <NavList stacked onNavigate={() => setDrawer(false)} />
+            <div className="mt-auto border-t border-white/15 p-4">
+              <UserBlock />
+            </div>
           </div>
         </div>
       )}

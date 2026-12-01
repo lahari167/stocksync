@@ -1,12 +1,15 @@
-export function Logo({ withText = false }: { withText?: boolean }) {
+/** Three stacked cartons. `onDark` switches the wordmark for the graphite header. */
+export function Logo({ withText = false, onDark = false }: { withText?: boolean; onDark?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2">
+    <span className="inline-flex items-center gap-2.5">
       <svg viewBox="0 0 32 32" className="size-7 shrink-0" aria-hidden>
-        <rect width="32" height="32" rx="7" fill="#172033" />
-        <path d="M9 11.5h14M9 16h9M9 20.5h11" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
-        <circle cx="23" cy="20.5" r="2.2" fill="#2563EB" />
+        <path fill="#E2631F" d="M9 3h14v12H9zM1 17h14v12H1zM17 17h14v12H17z" />
       </svg>
-      {withText && <span className="text-[15px] font-semibold tracking-[-0.01em] text-ink">StockSync</span>}
+      {withText && (
+        <span className={`font-mono text-[15px] font-medium tracking-[-0.02em] ${onDark ? 'text-white' : 'text-ink'}`}>
+          StockSync
+        </span>
+      )}
     </span>
   )
 }

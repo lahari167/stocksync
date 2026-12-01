@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -123,13 +124,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), tone === 'error' ? 7000 : 4000)
   }, [])
 
-  const apiRef = useRef<ToastApi>({
-    success: (m) => push('success', m),
-    error: (m) => push('error', m),
-  })
+  const api = useMemo<ToastApi>(
+    () => ({
+      success: (m) => push('success', m),
+      error: (m) => push('error', m),
+    }),
+    [push],
+  )
 
   return (
-    <ToastContext.Provider value={apiRef.current}>
+    <ToastContext.Provider value={api}>
       {children}
       <div
         aria-live="polite"

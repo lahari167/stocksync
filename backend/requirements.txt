@@ -7,3 +7,4 @@ django-filter>=25.1,<26
 dj-database-url>=3.0,<4
 psycopg[binary]>=3.2,<3.3
 whitenoise>=6.9,<7
+tzdata>=2025.2

@@ -8,6 +8,7 @@ present; real environment variables always win.
 from __future__ import annotations
 
 import os
+import sys
 from datetime import timedelta
 from pathlib import Path
 
@@ -92,6 +93,9 @@ TEMPLATES = [
 # Serverless functions are short-lived, so persistent connections are disabled
 # (CONN_MAX_AGE=0) and pooling is delegated to Neon's PgBouncer endpoint.
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgres://stocksync:stocksync@localhost:5442/stocksync")
+# Schema changes and bulk seeding need a direct (non-PgBouncer) connection.
+if os.environ.get("DATABASE_URL_UNPOOLED") and sys.argv[1:2] in (["migrate"], ["seed_demo"]):
+    DATABASE_URL = os.environ["DATABASE_URL_UNPOOLED"]
 DATABASES = {
     "default": dj_database_url.parse(
         DATABASE_URL,
@@ -127,7 +131,7 @@ STORAGES = {
 }
 
 # --- CORS / CSRF ------------------------------------------------------------
-CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5273")
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_HEADERS = [
     "accept",
@@ -137,7 +141,7 @@ CORS_ALLOW_HEADERS = [
     "x-requested-with",
 ]
 CORS_EXPOSE_HEADERS = ["content-disposition", "idempotent-replayed"]
-CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "http://localhost:5173")
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "http://localhost:5273")
 
 # --- Security headers ---------------------------------------------------------
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -161,7 +165,7 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
-    "DEFAULT_THROTTLE_RATES": {"auth": "20/min"},
+    "DEFAULT_THROTTLE_RATES": {"auth": os.environ.get("AUTH_THROTTLE_RATE", "20/min")},
     "COERCE_DECIMAL_TO_STRING": True,
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
@@ -175,6 +179,8 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
     "USER_ID_FIELD": "id",
     "USER_ID_CLAIM": "user_id",
+    # Tokens carry a password-hash claim, so changing a password revokes them.
+    "CHECK_REVOKE_TOKEN": True,
 }
 
 AUTH_COOKIE_NAME = "stocksync_refresh"

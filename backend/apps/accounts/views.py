@@ -20,13 +20,16 @@ from django.db import transaction
 from django.utils.text import slugify
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import mixins, serializers, status, viewsets
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.throttling import BaseThrottle, ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.utils import get_md5_hash_password
 
 from apps.audit import service as audit
 from apps.core.auth import current_org, current_user, request_org_id
@@ -78,6 +81,13 @@ def _issue_tokens(user: User, status_code: int = status.HTTP_200_OK) -> Response
 def _require_xhr(request: Request) -> None:
     if request.META.get("HTTP_X_REQUESTED_WITH", "").lower() != "xmlhttprequest":
         raise DomainError("Missing X-Requested-With header.", code="csrf_check_failed")
+
+
+def _block_in_demo(request: Request) -> None:
+    """The demo workspace has public credentials; visitors must not be able to
+    lock each other out by changing passwords or team membership."""
+    if current_org(request).is_demo:
+        raise PermissionDenied("This is disabled in the shared demo workspace.")
 
 
 class AuthThrottleMixin:
@@ -173,6 +183,9 @@ class RefreshView(APIView):
         except (TokenError, User.DoesNotExist, KeyError):
             unauthorized.delete_cookie(settings.AUTH_COOKIE_NAME, path=settings.AUTH_COOKIE_PATH)
             return unauthorized
+        if token.get(api_settings.REVOKE_TOKEN_CLAIM) != get_md5_hash_password(user.password):
+            unauthorized.delete_cookie(settings.AUTH_COOKIE_NAME, path=settings.AUTH_COOKIE_PATH)
+            return unauthorized
         if not user.is_active or not user.organization_id:
             unauthorized.delete_cookie(settings.AUTH_COOKIE_NAME, path=settings.AUTH_COOKIE_PATH)
             return unauthorized
@@ -205,8 +218,9 @@ class MeView(APIView):
 
 
 class ChangePasswordView(APIView):
-    @extend_schema(request=ChangePasswordSerializer, responses={204: None}, tags=["auth"])
+    @extend_schema(request=ChangePasswordSerializer, responses={200: AuthResponse}, tags=["auth"])
     def post(self, request: Request) -> Response:
+        _block_in_demo(request)
         serializer = ChangePasswordSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         user = current_user(request)
@@ -222,7 +236,7 @@ class ChangePasswordView(APIView):
                 summary=f"{user.email} changed their password",
                 request=request,
             )
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return _issue_tokens(user)
 
 
 class OrganizationView(APIView):
@@ -274,6 +288,7 @@ class MemberViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
 
     @extend_schema(request=MemberCreateSerializer, responses={201: UserSerializer}, tags=["members"])
     def create(self, request: Request) -> Response:
+        _block_in_demo(request)
         serializer = MemberCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -299,6 +314,7 @@ class MemberViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
     @extend_schema(request=MemberUpdateSerializer, responses=UserSerializer, tags=["members"])
     def partial_update(self, request: Request, pk: Any = None) -> Response:
         member = self.get_object()
+        _block_in_demo(request)
         serializer = MemberUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data

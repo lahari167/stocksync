@@ -1,0 +1,41 @@
+# Local development only; the credentials below are not secrets.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: stocksync
+      POSTGRES_PASSWORD: stocksync
+      POSTGRES_DB: stocksync
+    ports:
+      - "${DB_PORT:-5442}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stocksync"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DJANGO_DEBUG: "true"
+      DJANGO_SECRET_KEY: local-docker-development-key-not-a-secret
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
+      DATABASE_URL: postgres://stocksync:stocksync@db:5432/stocksync
+    ports:
+      - "${API_PORT:-8723}:8723"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    environment:
+      VITE_API_PROXY_TARGET: http://api:8723
+    ports:
+      - "${WEB_PORT:-5273}:5273"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

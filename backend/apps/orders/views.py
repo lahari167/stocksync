@@ -4,13 +4,16 @@ from typing import Any
 
 import django_filters
 from django.db.models import Count, QuerySet, Sum
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.filters import OrderingFilter
 from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.core.auth import current_user, request_org_id
+from apps.core.filters import ReferenceSearchFilter
 from apps.core.idempotency import idempotent
 from apps.core.mixins import TenantScopedMixin
 
@@ -51,6 +54,7 @@ class OrderViewSet(
 ):
     queryset = Order.objects.all()
     filterset_class = OrderFilter
+    filter_backends = [DjangoFilterBackend, ReferenceSearchFilter, OrderingFilter]
     search_fields = ["customer_name", "customer_email", "=number"]
     ordering_fields = ["created_at", "total", "number", "customer_name"]
     ordering = ["-created_at"]
@@ -104,7 +108,7 @@ class OrderViewSet(
         )
         return self._detail(order, status.HTTP_201_CREATED)
 
-    @extend_schema(request=None, responses=OrderDetailSerializer, parameters=[IDEMPOTENCY_HEADER])
+    @extend_schema(request=None, responses=OrderDetailSerializer)
     @action(detail=True, methods=["post"])
     def confirm(self, request: Request, pk: Any = None) -> Response:
         order = services.confirm_order(
@@ -112,7 +116,7 @@ class OrderViewSet(
         )
         return self._detail(order)
 
-    @extend_schema(request=None, responses=OrderDetailSerializer, parameters=[IDEMPOTENCY_HEADER])
+    @extend_schema(request=None, responses=OrderDetailSerializer)
     @action(detail=True, methods=["post"])
     def fulfill(self, request: Request, pk: Any = None) -> Response:
         order = services.fulfill_order(
@@ -120,9 +124,7 @@ class OrderViewSet(
         )
         return self._detail(order)
 
-    @extend_schema(
-        request=OrderCancelSerializer, responses=OrderDetailSerializer, parameters=[IDEMPOTENCY_HEADER]
-    )
+    @extend_schema(request=OrderCancelSerializer, responses=OrderDetailSerializer)
     @action(detail=True, methods=["post"])
     def cancel(self, request: Request, pk: Any = None) -> Response:
         serializer = OrderCancelSerializer(data=request.data)

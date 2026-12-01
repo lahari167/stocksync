@@ -135,7 +135,7 @@ export default function Landing() {
               </table>
             </div>
             <figcaption className="mt-3 text-sm text-ink-3">
-              Available is always on hand minus what open orders have reserved.
+              Sample data. Available is always on hand minus what open orders have reserved.
             </figcaption>
           </figure>
         </section>

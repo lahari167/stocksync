@@ -203,7 +203,7 @@ class Command(BaseCommand):
                     name=name,
                     sku=sku,
                     barcode=f"0{rng.randint(10**10, 10**11 - 1)}",
-                    description=f"{name}. Stocked from {suppliers[sup].name}.",
+                    description=f"{name}, supplied by {suppliers[sup].name.rstrip('.')}.",
                     unit_price=Decimal(price),
                     unit_cost=Decimal(cost),
                     low_stock_threshold=threshold,

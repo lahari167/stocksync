@@ -6,13 +6,16 @@ from typing import Any
 import django_filters
 from django.db.models import Count, DecimalField, OuterRef, Prefetch, QuerySet, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.filters import OrderingFilter
 from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.core.auth import current_user, request_org_id
+from apps.core.filters import ReferenceSearchFilter
 from apps.core.idempotency import idempotent
 from apps.core.mixins import TenantScopedMixin
 
@@ -96,6 +99,7 @@ class PurchaseOrderViewSet(
 ):
     queryset = PurchaseOrder.objects.select_related("supplier")
     filterset_class = PurchaseOrderFilter
+    filter_backends = [DjangoFilterBackend, ReferenceSearchFilter, OrderingFilter]
     search_fields = ["supplier__name", "=number", "notes"]
     ordering_fields = ["created_at", "expected_date", "total_cost", "number"]
     ordering = ["-created_at"]

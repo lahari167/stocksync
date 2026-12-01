@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
+from zoneinfo import available_timezones
 
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
@@ -27,6 +28,11 @@ class OrganizationSerializer(serializers.ModelSerializer[Organization]):
             "created_at",
         ]
         read_only_fields = ["id", "slug", "is_demo", "created_at"]
+
+    def validate_timezone(self, value: str) -> str:
+        if value not in available_timezones():
+            raise serializers.ValidationError("Use an IANA time zone name, e.g. Europe/London.")
+        return value
 
     def validate_currency(self, value: str) -> str:
         value = value.upper()

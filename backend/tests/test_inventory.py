@@ -258,3 +258,12 @@ def test_categories_crud_with_counts(org, manager_client):
     make_product(org, category=Category.objects.get(pk=res.data["id"]))
     listing = manager_client.get("/api/categories").data
     assert listing[0]["product_count"] == 1
+
+
+def test_price_and_cost_changes_are_audited(org, manager_client):
+    p = make_product(org, price="10.00", cost="4.00")
+    manager_client.patch(f"/api/products/{p.id}", {"name": "Renamed"}, format="json")
+    assert not AuditLog.objects.filter(action="product.pricing_changed").exists()
+    manager_client.patch(f"/api/products/{p.id}", {"unit_price": "12.50"}, format="json")
+    log = AuditLog.objects.get(action="product.pricing_changed")
+    assert log.metadata == {"unit_price": {"from": "10.00", "to": "12.50"}}

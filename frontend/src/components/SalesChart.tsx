@@ -35,7 +35,6 @@ export function SalesChart({ data, height = 260 }: { data: SalesTrend; height?: 
     profit: Number(s.profit),
     orders: s.orders,
   }))
-  const tickEvery = Math.max(1, Math.ceil(points.length / 8))
   return (
     <div style={{ height }} role="img" aria-label={`Revenue and gross profit by ${data.interval} from ${data.date_from} to ${data.date_to}`}>
       <ResponsiveContainer width="100%" height="100%">
@@ -44,11 +43,11 @@ export function SalesChart({ data, height = 260 }: { data: SalesTrend; height?: 
           <XAxis
             dataKey="period"
             tickFormatter={shortDate}
-            interval={tickEvery - 1}
+            interval="preserveStartEnd"
             tick={{ fill: '#667085', fontSize: 12 }}
             tickLine={false}
             axisLine={{ stroke: '#E4E7EC' }}
-            minTickGap={12}
+            minTickGap={24}
           />
           <YAxis
             tickFormatter={(v: number) => money(v, { compact: true })}

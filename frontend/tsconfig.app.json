@@ -16,8 +16,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "noEmit": true,
-    "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] }
+    "noUncheckedSideEffectImports": false
   },
   "include": ["src"]
 }

@@ -111,7 +111,7 @@ def test_change_password(owner, owner_client):
         {"current_password": "correct-horse-battery", "new_password": "brand-new-secret"},
         format="json",
     )
-    assert ok.status_code == 204
+    assert ok.status_code == 200 and ok.data["access"]
     owner.refresh_from_db()
     assert owner.check_password("brand-new-secret")
 
@@ -310,3 +310,46 @@ def test_analytics_only_include_own_org(org, owner_client, foreign):
 def test_invalid_ids_return_404_not_500(owner_client):
     assert owner_client.get("/api/products/not-a-number").status_code == 404
     assert owner_client.post("/api/orders/abc/confirm").status_code == 404
+
+
+def test_password_change_revokes_other_sessions(owner):
+    login = {"email": owner.email, "password": "correct-horse-battery"}
+    this_device, other_device = APIClient(), APIClient()
+    token = this_device.post("/api/auth/login", login, format="json").data["access"]
+    old_access = other_device.post("/api/auth/login", login, format="json").data["access"]
+
+    this_device.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+    changed = this_device.post(
+        "/api/auth/change-password",
+        {"current_password": "correct-horse-battery", "new_password": "brand-new-secret"},
+        format="json",
+    )
+    assert changed.status_code == 200
+
+    stale = APIClient()
+    stale.credentials(HTTP_AUTHORIZATION=f"Bearer {old_access}")
+    assert stale.get("/api/auth/me").status_code == 401
+    xhr = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
+    assert other_device.post("/api/auth/refresh", **xhr).status_code == 401
+    this_device.credentials()
+    assert this_device.post("/api/auth/refresh", **xhr).status_code == 200
+
+
+def test_demo_workspace_protects_shared_accounts(org, owner, owner_client):
+    org.is_demo = True
+    org.save(update_fields=["is_demo"])
+    member = make_user(org, Role.STAFF)
+    password = {"current_password": "correct-horse-battery", "new_password": "brand-new-secret"}
+    new_member = {"email": "x@y.co", "full_name": "X", "role": "staff", "password": "long-enough-pw"}
+
+    assert owner_client.post("/api/auth/change-password", password, format="json").status_code == 403
+    assert owner_client.post("/api/members", new_member, format="json").status_code == 403
+    deactivate = owner_client.patch(f"/api/members/{member.id}", {"is_active": False}, format="json")
+    assert deactivate.status_code == 403
+    member.refresh_from_db()
+    assert member.is_active
+
+
+def test_invalid_timezone_rejected(owner_client):
+    res = owner_client.patch("/api/organization", {"timezone": "Mars/Olympus"}, format="json")
+    assert res.status_code == 400

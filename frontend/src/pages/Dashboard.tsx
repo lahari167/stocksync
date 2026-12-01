@@ -97,7 +97,7 @@ export default function Dashboard() {
 
       <section
         aria-label="Key figures"
-        className="mb-5 grid grid-cols-2 divide-line overflow-hidden rounded-lg border border-line bg-surface shadow-panel md:grid-cols-3 xl:grid-cols-5 [&>*]:border-line max-md:[&>*:nth-child(odd)]:border-r max-xl:md:[&>*:not(:nth-child(3n))]:border-r xl:[&>*:not(:last-child)]:border-r [&>*:not(:nth-last-child(-n+1))]:border-b xl:[&>*]:border-b-0 md:[&>*:nth-child(n+4)]:border-b-0 max-md:[&>*:nth-child(n+5)]:border-b-0"
+        className="mb-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line shadow-panel md:grid-cols-3 xl:grid-cols-5 [&>*]:bg-surface max-md:[&>*:last-child]:col-span-2 md:max-xl:[&>*:last-child]:col-span-2"
       >
         {overview.isError ? (
           <div className="col-span-full">
@@ -184,7 +184,7 @@ export default function Dashboard() {
         </div>
       </Panel>
 
-      <div className="mb-5 grid gap-5 lg:grid-cols-2">
+      <div className="mb-5 grid gap-5 *:min-w-0 lg:grid-cols-2">
         <Panel
           title="Needs restocking"
           actions={
@@ -263,7 +263,7 @@ export default function Dashboard() {
         </Panel>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 *:min-w-0 lg:grid-cols-2">
         <Panel
           title="Recent orders"
           actions={

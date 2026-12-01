@@ -239,3 +239,11 @@ def test_order_list_query_count_is_constant(org, staff_client, django_assert_max
     with django_assert_max_num_queries(6):
         res = staff_client.get("/api/orders?page_size=50")
     assert res.data["count"] == 15
+
+
+def test_orders_are_searchable_by_reference_number_and_customer(org, staff_client):
+    p = make_product(org, stock=5)
+    order = staff_client.post("/api/orders", order_payload((p, 1)), format="json").data
+    for term in (order["reference"], str(order["number"]), "olivia"):
+        assert staff_client.get(f"/api/orders?search={term}").data["count"] == 1, term
+    assert staff_client.get("/api/orders?search=nobody").data["count"] == 0

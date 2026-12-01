@@ -145,7 +145,26 @@ class ProductViewSet(TenantScopedMixin, viewsets.ModelViewSet[Product]):
     @transaction.atomic
     def perform_update(self, serializer: Any) -> None:
         supplier_ids = serializer.validated_data.get("supplier_ids")
+        changes = {
+            field: {"from": str(getattr(serializer.instance, field)), "to": str(value)}
+            for field, value in serializer.validated_data.items()
+            if field in ("unit_price", "unit_cost") and getattr(serializer.instance, field) != value
+        }
         product = serializer.save()
+        if changes:
+            audit.record(
+                organization_id=product.organization_id,
+                actor=self.request.user,
+                action="product.pricing_changed",
+                entity_type="product",
+                entity_id=product.id,
+                summary=f"Changed {product.sku} "
+                + ", ".join(
+                    f"{k.removeprefix('unit_')} {v['from']} to {v['to']}" for k, v in changes.items()
+                ),
+                metadata=changes,
+                request=self.request,
+            )
         self._sync_suppliers(product, supplier_ids)
 
     def _fresh(self, pk: Any) -> Response:

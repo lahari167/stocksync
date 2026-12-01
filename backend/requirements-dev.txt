@@ -1,0 +1,7 @@
+-r requirements.txt
+pytest>=8.3
+pytest-django>=4.11
+ruff>=0.12
+mypy>=1.17
+django-stubs[compatible-mypy]>=5.2,<5.3
+djangorestframework-stubs[compatible-mypy]>=3.16,<3.17

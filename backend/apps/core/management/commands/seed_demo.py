@@ -415,8 +415,9 @@ class Command(BaseCommand):
             return  # leave recent orders pending
         clock[0] += timedelta(minutes=3)
         if roll < 0.06:
+            canceller = User.objects.get(organization=org, role=Role.MANAGER)
             order_services.cancel_order(
-                organization_id=org.id, order_id=order.id, user=user, reason="Customer changed mind"
+                organization_id=org.id, order_id=order.id, user=canceller, reason="Customer changed mind"
             )
             return
         order_services.confirm_order(organization_id=org.id, order_id=order.id, user=user)

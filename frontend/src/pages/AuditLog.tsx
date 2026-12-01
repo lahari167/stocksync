@@ -44,9 +44,9 @@ export default function AuditLog() {
             <option value="organization.">Organization</option>
           </Select>
           <div className="flex items-center gap-2 sm:ml-auto">
-            <Input type="date" aria-label="From date" className="w-auto!" value={filters.date_from} onChange={(e) => set({ date_from: e.target.value })} />
+            <Input type="date" aria-label="From date" className="w-auto! max-sm:min-w-0 max-sm:flex-1" value={filters.date_from} onChange={(e) => set({ date_from: e.target.value })} />
             <span className="text-sm text-ink-3">to</span>
-            <Input type="date" aria-label="To date" className="w-auto!" value={filters.date_to} onChange={(e) => set({ date_to: e.target.value })} />
+            <Input type="date" aria-label="To date" className="w-auto! max-sm:min-w-0 max-sm:flex-1" value={filters.date_to} onChange={(e) => set({ date_to: e.target.value })} />
           </div>
         </Toolbar>
         <DataTable

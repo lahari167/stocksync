@@ -22,7 +22,7 @@ The demo store has 28 products, 5 suppliers and about 120 days of orders. For a 
 - **Backend:** Python 3.12+, Django 5.2, Django REST Framework, SimpleJWT, drf-spectacular
 - **Database:** PostgreSQL 16 locally, Neon in production
 - **Tests:** pytest (against PostgreSQL) and Playwright
-- **Deployment:** two Vercel projects, no workers, queues or paid services required
+- **Deployment:** one Vercel project with frontend and backend services, no workers or queues
 
 ## Features
 
@@ -38,9 +38,9 @@ The demo store has 28 products, 5 suppliers and about 120 days of orders. For a 
 
 ```mermaid
 flowchart LR
-  B[Browser<br/>React SPA] -->|static files| FE[Vercel project: frontend]
+  B[Browser<br/>React SPA] -->|static files| FE[Vercel service: frontend]
   B -->|/api/* same origin| FE
-  FE -->|rewrite| API[Vercel project: backend<br/>Django WSGI function]
+  FE -->|/api/* rewrite| API[Vercel service: backend<br/>Django WSGI function]
   API -->|pooled connection| DB[(Neon PostgreSQL)]
   CLI[Developer or CI] -->|migrate, direct connection| DB
 ```
@@ -306,28 +306,19 @@ $env:DJANGO_SECRET_KEY = "<long random string>"
 
 `seed_demo` makes **Explore the demo store** work on the public site. It takes longer against a remote database than locally. The demo passwords are public, so anyone can change demo data. Rebuild it with `seed_demo --reset`.
 
-### 3. Deploy the API
+### 3. Deploy the application
 
-In Vercel, import the repository and set **Root Directory** to `backend`. Add these environment variables:
+Import the repository into Vercel with the repository root as the project root. [vercel.json](vercel.json) defines the `backend` Django service and the `frontend` Vite service, and routes `/api/*` to the backend and all other paths to the frontend. Add these environment variables to the Vercel project:
 
 | Name | Value |
 |---|---|
 | `DJANGO_SECRET_KEY` | long random string |
 | `DJANGO_DEBUG` | `false` |
-| `DJANGO_ALLOWED_HOSTS` | your API domain, for example `stocksync-api.vercel.app` |
 | `DATABASE_URL` | Neon pooled connection string |
-| `CORS_ALLOWED_ORIGINS` | `https://<web domain>` |
-| `CSRF_TRUSTED_ORIGINS` | `https://<web domain>` |
 
-You learn the web domain in step 4. Update the last two values then and redeploy.
+The frontend calls `/api` on the same origin, so it does not need a binding or separate CORS configuration. Django allows Vercel deployment domains automatically; if you use a custom domain, set `DJANGO_ALLOWED_HOSTS` to include it.
 
-### 4. Deploy the web app
-
-1. In [frontend/vercel.json](frontend/vercel.json), replace `REPLACE-WITH-YOUR-API.vercel.app` with your API domain.
-2. Commit and push the change.
-3. In Vercel, import the same repository again and set **Root Directory** to `frontend`.
-
-### 5. Check
+### 4. Check
 
 Open `https://<web domain>/api/health`. It returns `{"status": "ok"}`. Then open the site and select **Explore the demo store**.
 
@@ -335,7 +326,7 @@ Open `https://<web domain>/api/health`. It returns `{"status": "ok"}`. Then open
 
 Checked against Vercel's documentation on 2026-12-01.
 
-- Vercel detects Django from `manage.py` and `WSGI_APPLICATION`. [backend/vercel.json](backend/vercel.json) sets `maxDuration` and trims the bundle.
+- Vercel detects Django from `manage.py` and `WSGI_APPLICATION`. The `backend` service in [vercel.json](vercel.json) sets `maxDuration` and trims the bundle.
 - Python 3.12 is pinned in `backend/.python-version`. Dependencies are listed in both `requirements.txt` and `pyproject.toml`, and a test keeps them equal.
 - Request and response bodies are limited to 4.5 MB. CSV import is capped at 2 MB and 5,000 rows. A very large CSV export could exceed the response limit.
 - Functions are stateless. Persistent database connections are off and server-side cursors are disabled for PgBouncer.

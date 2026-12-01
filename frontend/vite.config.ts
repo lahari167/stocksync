@@ -32,7 +32,7 @@ export default defineConfig({
         // Only the framework is grouped by hand. Charting code is left to
         // automatic splitting so pages without charts never download it.
         manualChunks(id) {
-          if (/node_modules[\/](react|react-dom|react-router|react-router-dom|scheduler|@tanstack)[\/]/.test(id)) {
+          if (/node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler|@tanstack)[\\/]/.test(id)) {
             return 'vendor'
           }
         },

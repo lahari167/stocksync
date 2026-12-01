@@ -9,7 +9,7 @@
 Measured results are in [README.md](README.md#measured-results).
 
 ## Not done
-- No live Vercel or Neon deployment (needs your accounts).
+- No live Vercel or Neon deployment (needs your accounts). Steps are in the README.
 - See "Not verified and known limitations" in the README.
 
 ## Local dev

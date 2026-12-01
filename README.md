@@ -2,6 +2,22 @@
 
 Inventory, order and supplier management for small businesses and retail stores.
 
+## Try the demo
+
+```bash
+docker compose up --build
+```
+
+Open <http://localhost:5273> and select **Explore the demo store**. You can also sign in with one of these accounts:
+
+| Role | Email | Password |
+|---|---|---|
+| Owner | `owner@demo.stocksync.dev` | `stocksync-demo` |
+| Manager | `manager@demo.stocksync.dev` | `stocksync-demo` |
+| Staff | `staff@demo.stocksync.dev` | `stocksync-demo` |
+
+The demo store has 28 products, 5 suppliers and about 120 days of orders. For a public demo, see [Deployment](#deployment-vercel--neon).
+
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Recharts
 - **Backend:** Python 3.12+, Django 5.2, Django REST Framework, SimpleJWT, drf-spectacular
 - **Database:** PostgreSQL 16 locally, Neon in production
@@ -244,11 +260,7 @@ npm ci
 npm run dev
 ```
 
-### Demo accounts
-
-`owner@demo.stocksync.dev`, `manager@demo.stocksync.dev`, `staff@demo.stocksync.dev`. Password: `stocksync-demo`.
-
-`python manage.py seed_demo --reset` rebuilds the demo store: 28 products, 5 suppliers and about 120 days of orders.
+`python manage.py seed_demo` creates the demo store. Add `--reset` to rebuild it.
 
 ### Environment variables (backend)
 
@@ -266,18 +278,58 @@ npm run dev
 
 ## Deployment (Vercel + Neon)
 
-Nothing here creates infrastructure for you. Create the accounts and projects yourself.
+You need a GitHub, a Vercel and a Neon account. Nothing here creates infrastructure for you. Commands are for PowerShell.
 
-1. **Neon.** Create a project. Copy the pooled and the direct connection strings.
-2. **Migrate** from your machine or CI:
-   ```bash
-   cd backend
-   DATABASE_URL="<pooled>" DATABASE_URL_UNPOOLED="<direct>" DJANGO_SECRET_KEY="<secret>" python manage.py migrate
-   ```
-   Run `seed_demo` the same way only if you want a public demo store.
-3. **API project.** Import the repository in Vercel with root directory `backend`. Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS=<api-domain>`, `DATABASE_URL`, `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` (both `https://<web-domain>`).
-4. **Web project.** In [frontend/vercel.json](frontend/vercel.json), replace `REPLACE-WITH-YOUR-API.vercel.app` with the API domain. Import with root directory `frontend`.
-5. Check `https://<web-domain>/api/health`, then sign in.
+### 1. Push to GitHub
+
+Create an empty repository on GitHub, then run in the project folder:
+
+```powershell
+git remote add origin https://github.com/<you>/stocksync.git
+git push -u origin main
+```
+
+### 2. Create the database
+
+Create a Neon project. Copy the **pooled** and the **direct** connection strings. Then create the tables and the demo store from your machine:
+
+```powershell
+cd backend
+python -m venv .venv
+.venv/Scripts/pip install -r requirements.txt
+$env:DATABASE_URL = "<pooled connection string>"
+$env:DATABASE_URL_UNPOOLED = "<direct connection string>"
+$env:DJANGO_SECRET_KEY = "<long random string>"
+.venv/Scripts/python manage.py migrate
+.venv/Scripts/python manage.py seed_demo
+```
+
+`seed_demo` makes **Explore the demo store** work on the public site. It takes longer against a remote database than locally. The demo passwords are public, so anyone can change demo data. Rebuild it with `seed_demo --reset`.
+
+### 3. Deploy the API
+
+In Vercel, import the repository and set **Root Directory** to `backend`. Add these environment variables:
+
+| Name | Value |
+|---|---|
+| `DJANGO_SECRET_KEY` | long random string |
+| `DJANGO_DEBUG` | `false` |
+| `DJANGO_ALLOWED_HOSTS` | your API domain, for example `stocksync-api.vercel.app` |
+| `DATABASE_URL` | Neon pooled connection string |
+| `CORS_ALLOWED_ORIGINS` | `https://<web domain>` |
+| `CSRF_TRUSTED_ORIGINS` | `https://<web domain>` |
+
+You learn the web domain in step 4. Update the last two values then and redeploy.
+
+### 4. Deploy the web app
+
+1. In [frontend/vercel.json](frontend/vercel.json), replace `REPLACE-WITH-YOUR-API.vercel.app` with your API domain.
+2. Commit and push the change.
+3. In Vercel, import the same repository again and set **Root Directory** to `frontend`.
+
+### 5. Check
+
+Open `https://<web domain>/api/health`. It returns `{"status": "ok"}`. Then open the site and select **Explore the demo store**.
 
 ### Vercel Python runtime notes
 
@@ -311,14 +363,14 @@ Run on 2026-12-01, Windows 11, PostgreSQL 16 in Docker.
 
 | Check | Result |
 |---|---|
-| `pytest` | 93 passed in 63.6 s |
-| `pytest -m concurrency` | 6 passed in 16.7 s |
+| `pytest` | 93 passed |
+| `pytest -m concurrency` | 6 passed |
 | `ruff check` | clean |
 | `mypy` (50 source files) | no issues |
 | `tsc` | no errors |
 | `eslint` | 0 errors, 5 fast-refresh warnings |
-| `vite build` | succeeded; charting code (125 kB gzip) loads only on chart pages |
-| Playwright | 10 passed in 1.9 min: 7 workflows and 3 screen sweeps |
+| `vite build` | succeeded; charting code loads only on chart pages |
+| Playwright | 10 passed: 7 workflows and 3 screen sweeps |
 | `npm audit` | 0 vulnerabilities |
 | `docker compose up` | API health, demo login, web and API docs responded |
 
